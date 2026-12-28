@@ -33,6 +33,7 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
     private lateinit var details: TextView
     private lateinit var scanButton: Button
     private lateinit var openGateButton: Button
+    private lateinit var historyDetails: TextView
     private var scanning = false
     private var lastReport = "Nicio scanare efectuată."
     private val scanHistory = ArrayDeque<String>()
@@ -105,7 +106,8 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
         root.addView(text("SCANĂRI RECENTE", 13f, Color.rgb(255, 92, 92), true).apply {
             setPadding(0, 28, 0, 10)
         })
-        root.addView(text("Istoricul sesiunii: scanările detectate vor apărea aici.", 13f, Color.LTGRAY))
+        historyDetails = text("Nu există scanări în această sesiune.", 13f, Color.LTGRAY).apply { setPadding(0, 0, 0, 12) }
+        root.addView(historyDetails)
 
         val scroll = ScrollView(this)
         scroll.addView(root)
@@ -198,7 +200,7 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
             if (isoDep != null) append("ISO-DEP: suport detectat, max transceive=${isoDep.maxTransceiveLength} bytes\n")
             if (mifareClassic != null) append("MIFARE Classic: tip=${mifareClassic.type}, sectoare=${mifareClassic.sectorCount}\n")
             if (mifareUltralight != null) append("MIFARE Ultralight: tip=${mifareUltralight.type}\n")
-            if (ndef != null) append("NDEF: tag compatibil NDEF, mesaj disponibil=${ndef.isNdefMessageReadable}\n")
+            if (ndef != null) append("NDEF: tag compatibil NDEF, mesaj memorat=${ndef.cachedNdefMessage != null}\n")
             if (NfcB.get(tag) != null) append("NFC-B detectat\n")
             if (NfcF.get(tag) != null) append("NFC-F detectat\n")
             if (NfcV.get(tag) != null) append("NFC-V detectat\n")
@@ -210,6 +212,7 @@ class MainActivity : Activity(), NfcAdapter.ReaderCallback {
             lastReport = report
             scanHistory.addFirst(SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date()) + " — " + uid)
             while (scanHistory.size > 5) scanHistory.removeLast()
+            historyDetails.text = scanHistory.joinToString("\\n")
             details.text = report
             status.text = "Tag NFC detectat. Raportul tehnic este disponibil."
             stopScan("Scanare finalizată.")
